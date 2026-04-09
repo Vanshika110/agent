@@ -176,7 +176,7 @@ def run_task(client: OpenAI, task: dict[str, Any]) -> float:
                 result      = env_step(action_dict)
                 obs         = result["observation"]
                 reward      = float(result.get("reward") if result.get("reward") is not None else 0.1)
-                reward      = min(max(reward, 0.09), 0.9)
+                reward      =  max(0.01, min(reward, 0.99))
                 done        = bool(result.get("done", False))
             except Exception as exc:
                 reward    = 0.09
@@ -194,7 +194,7 @@ def run_task(client: OpenAI, task: dict[str, Any]) -> float:
                 break
 
         score   = rewards[-1] if rewards else 0.05
-        score   = min(max(score, 0.05), 0.95)
+        score   = max(0.01, min(score, 0.99))
         success = score >= SUCCESS_THRESHOLD
 
     except Exception as exc:
