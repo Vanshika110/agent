@@ -9,8 +9,8 @@ GROUND_TRUTH = {
     "resolution_keywords": ["pool", "database", "connection", "restart", "scale", "config"],
 }
 
-_FLOOR = 0.05
-_CEIL  = 0.95
+_FLOOR = 0.1
+_CEIL  = 0.9
 
 
 def grade_episode(actions_taken: Any) -> float:

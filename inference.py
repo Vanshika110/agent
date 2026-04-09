@@ -10,9 +10,9 @@ from typing import Any
 import httpx
 from openai import OpenAI
 
-API_BASE_URL: str = os.environ.get("API_BASE_URL", "https://api.openai.com/v1")
-MODEL_NAME: str   = os.environ.get("MODEL_NAME", "gpt-4o-mini")
-API_KEY: str      = os.environ.get("HF_TOKEN", "")
+API_BASE_URL: str = os.environ.get("API_BASE_URL", "https://router.huggingface.co/v1")
+MODEL_NAME: str   = os.environ.get("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
+API_KEY: str      = os.environ.get("HF_TOKEN") or os.environ.get("API_KEY", "")
 LOCAL_IMAGE_NAME: str = os.environ.get("LOCAL_IMAGE_NAME", "")
 ENV_BASE_URL: str = os.environ.get("ENV_BASE_URL", "http://0.0.0.0:7860")
 
@@ -34,13 +34,13 @@ def log_step(*, step: int, action: dict | None, reward: float, done: bool, error
     action_str = json.dumps(action, separators=(",", ":")) if action else "null"
     done_str   = "true" if done else "false"
     error_str  = error if error else "null"
-    print(f"[STEP] step={step} action={action_str} reward={reward:.2f} done={done_str} error={error_str}", flush=True)
+    print(f"[STEP]  step={step} action={action_str} reward={reward:.2f} done={done_str} error={error_str}", flush=True)
 
 
 def log_end(*, success: bool, steps: int, score: float, rewards: list[float]) -> None:
     success_str = "true" if success else "false"
     rewards_str = ",".join(f"{r:.2f}" for r in rewards)
-    print(f"[END] success={success_str} steps={steps} score={score:.2f} rewards={rewards_str}", flush=True)
+    print(f"[END]   success={success_str} steps={steps} score={score:.2f} rewards={rewards_str}", flush=True)
 
 
 def env_reset(task_id: str, *, timeout: float = 30.0) -> dict:
@@ -157,8 +157,8 @@ def run_task(client: OpenAI, task: dict[str, Any]) -> float:
 
     rewards: list[float] = []
     history: list[str]   = []
-    steps_taken = 0.01
-    score       = 0.05
+    steps_taken = 0
+    score       = 0.01
     success     = False
     last_reward = 0.05
 
@@ -175,11 +175,11 @@ def run_task(client: OpenAI, task: dict[str, Any]) -> float:
             try:
                 result      = env_step(action_dict)
                 obs         = result["observation"]
-                reward      = float(result.get("reward") if result.get("reward") is not None else 0.05)
-                reward      = min(max(reward, 0.05), 0.95)
+                reward      = float(result.get("reward") if result.get("reward") is not None else 0.1)
+                reward      = min(max(reward, 0.09), 0.9)
                 done        = bool(result.get("done", False))
             except Exception as exc:
-                reward    = 0.05
+                reward    = 0.09
                 done      = False
                 error_msg = f"env_step error: {exc}"
 

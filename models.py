@@ -166,7 +166,7 @@ class IncidentReward(BaseModel):
 
     total: float = Field(
         ..., gt=0.01, lt=0.99,
-        description="Clamped total reward for this step, strictly between 0.01 and 0.99"
+        description="Clamped total reward for this step, strictly between 0.1 and 0.9"
     )
     breakdown: RewardBreakdown = Field(
         default_factory=RewardBreakdown,
@@ -201,6 +201,6 @@ class EpisodeState(BaseModel):
         description="Hidden ground truth: correct service, severity, team"
     )
     actions_taken: List[dict] = Field(default_factory=list)
-    cumulative_reward: float = 0.05
+    cumulative_reward: float = 0.1
     reward_breakdown: RewardBreakdown = Field(default_factory=RewardBreakdown)
     last_action_kind: Optional[str] = None

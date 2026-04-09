@@ -128,7 +128,7 @@ def _evaluate_diagnose(action: DiagnoseAction, episode: EpisodeState) -> float:
         return 0.18
     elif cause_ok:
         return 0.12
-    return 0.05
+    return 0.1
 
 
 def _evaluate_severity(action: SetSeverityAction, episode: EpisodeState) -> float:
@@ -143,7 +143,7 @@ def _evaluate_severity(action: SetSeverityAction, episode: EpisodeState) -> floa
             return 0.08
     except ValueError:
         pass
-    return 0.05
+    return 0.1
 
 
 def _evaluate_escalation(action: EscalateAction, episode: EpisodeState) -> float:
@@ -152,7 +152,7 @@ def _evaluate_escalation(action: EscalateAction, episode: EpisodeState) -> float
         return 0.25
     if gt_team == "infrastructure" and action.team.value == "networking":
         return 0.12
-    return 0.05
+    return 0.1
 
 
 def _evaluate_resolution(action: ResolveAction, episode: EpisodeState) -> float:
@@ -166,7 +166,7 @@ def _evaluate_resolution(action: ResolveAction, episode: EpisodeState) -> float:
     keywords = gt.get("resolution_keywords", [])
     if any(kw.lower() in msg for kw in keywords):
         score += 0.05
-    return max(min(score, 0.15), 0.05)
+    return max(min(score, 0.15), 0.1)
 
 
 def _step_penalty(step_count: int, threshold: int = 10) -> float:
@@ -192,7 +192,7 @@ def _compute_reward(episode: EpisodeState) -> IncidentReward:
         + bd.step_penalty
         + bd.repeat_penalty
     )
-    total = min(max(raw, 0.05), 0.95)
+    total = min(max(raw, 0.1), 0.9)
     return IncidentReward(total=total, breakdown=bd)
 
 
@@ -259,7 +259,7 @@ def reset(request: Optional[ResetRequest] = Body(default=None)) -> IncidentObser
         done=False,
         ground_truth=scenario.get("ground_truth", {}),
         actions_taken=[],
-        cumulative_reward=0.05,
+        cumulative_reward=0.1,
         reward_breakdown=RewardBreakdown(),
         last_action_kind=None,
     )
